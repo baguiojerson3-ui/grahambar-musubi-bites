@@ -96,15 +96,12 @@
             >Your order</a
           >
         </nav>
-        <button
-          id="owner-view-toggle"
-          type="button"
+        <a
+          href="./admin.html"
           class="order-2 rounded-full border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 transition hover:border-emerald-800 hover:text-emerald-900 md:order-3"
-          aria-controls="inventory"
-          aria-expanded="false"
         >
-          Owner view
-        </button>
+          Owner login
+        </a>
       </div>
     </header>
 
@@ -317,7 +314,7 @@
       </section>
 
       <div
-        id="order-inventory-grid"
+        id="order-layout"
         class="mx-auto mt-12 grid w-full max-w-3xl gap-8"
       >
         <section
@@ -455,6 +452,20 @@
                 <option value="Maya">Maya</option>
               </select>
             </div>
+            <label
+              class="flex items-start gap-2 text-xs leading-5 text-stone-600"
+            >
+              <input
+                id="order-data-consent"
+                type="checkbox"
+                required
+                class="mt-1 accent-emerald-900"
+              />
+              <span>
+                I agree to share my name, contact details, and order information
+                with the business owner to process this order.
+              </span>
+            </label>
             <button
               id="place-order"
               type="submit"
@@ -467,32 +478,6 @@
               Payment is not processed online. Confirm payment at handoff.
             </p>
           </form>
-        </section>
-
-        <section
-          id="inventory"
-          hidden
-          class="rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8"
-          aria-labelledby="inventory-title"
-        >
-          <p
-            class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
-          >
-            Keep an eye on supplies
-          </p>
-          <h2
-            id="inventory-title"
-            class="mt-1 text-2xl font-extrabold text-emerald-950"
-          >
-            Inventory &amp; stock
-          </h2>
-          <p class="mt-2 text-sm leading-6 text-stone-500">
-            Check what’s available and add new stock as it comes in.
-          </p>
-          <div
-            id="inventory-items"
-            class="mt-5 divide-y divide-stone-100"
-          ></div>
         </section>
       </div>
       <section
@@ -621,8 +606,8 @@
           Leave a customer review
         </h2>
         <p class="mt-2 text-sm leading-6 text-stone-500">
-          Choose a star rating and share your experience. Your email app will
-          open so you can send it to our support team.
+          Choose a star rating and share your experience. Reviews are sent to
+          the business owner for review.
         </p>
         <form id="review-form" class="mt-5 space-y-4">
           <div>
@@ -730,6 +715,20 @@
               placeholder="Tell us what you enjoyed..."
             ></textarea>
           </div>
+          <label
+            class="flex items-start gap-2 text-xs leading-5 text-stone-600"
+          >
+            <input
+              id="review-consent"
+              type="checkbox"
+              required
+              class="mt-1 accent-emerald-900"
+            />
+            <span>
+              I agree to send my review and optional name to the business owner
+              for moderation.
+            </span>
+          </label>
           <button
             type="submit"
             class="min-h-11 rounded-xl bg-emerald-900 px-5 font-bold text-white transition hover:bg-emerald-800"
@@ -782,12 +781,19 @@
                 class="font-semibold text-orange-300 underline-offset-4 hover:underline"
                 >+63 964 195 5623</a
               >
+              <a
+                href="./admin.html"
+                class="font-semibold text-orange-300 underline-offset-4 hover:underline"
+                >Owner login</a
+              >
             </div>
           </div>
         </div>
       </footer>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./supabase-config.js"></script>
     <script>
       const products = [
         {
@@ -798,7 +804,6 @@
           price: 50,
           image: "./musubi-classic.png",
           imageAlt: "Spam musubi with rice and nori on a plate.",
-          initialStock: 15,
         },
         {
           id: "teriyaki-musubi",
@@ -808,7 +813,6 @@
           price: 55,
           image: "./musubi-teriyaki.png",
           imageAlt: "A plate of spam musubi pieces wrapped with nori.",
-          initialStock: 10,
         },
         {
           id: "cheesy-musubi",
@@ -818,7 +822,6 @@
           price: 60,
           image: "./musubi-cheesy.png",
           imageAlt: "Spam musubi with a cheesy filling and nori.",
-          initialStock: 12,
         },
         {
           id: "classic-graham",
@@ -828,7 +831,6 @@
           price: 30,
           image: "./graham-mango.png",
           imageAlt: "Mango graham ice cream bars on a wooden board.",
-          initialStock: 18,
         },
         {
           id: "choco-graham",
@@ -837,9 +839,7 @@
           category: "GRAHAM BARS",
           price: 35,
           image: "./graham-mango.png",
-          imageAlt:
-            "Mango graham bars, shown as a representative dessert photo.",
-          initialStock: 12,
+          imageAlt: "Mango graham bars, shown as a representative dessert photo.",
         },
         {
           id: "ube-graham",
@@ -849,71 +849,49 @@
           price: 45,
           image: "./graham-ube.png",
           imageAlt: "Ube graham bars with purple cream between graham layers.",
-          initialStock: 10,
         },
       ];
-      const storageKey = "grahambar-musubi-inventory-v1";
-      const defaultStock = Object.fromEntries(
-        products.map((product) => [product.id, product.initialStock]),
-      );
-      let inventory = { ...defaultStock };
-      let cart = {};
+      const storeConfig = window.STORE_CONFIG || {};
+      const storeDb =
+        window.supabase &&
+        typeof window.supabase.createClient === "function" &&
+        storeConfig.supabaseUrl &&
+        storeConfig.supabaseAnonKey
+          ? window.supabase.createClient(
+              storeConfig.supabaseUrl,
+              storeConfig.supabaseAnonKey,
+            )
+          : null;
       const money = new Intl.NumberFormat("en-PH", {
         style: "currency",
         currency: "PHP",
       });
+      let availability = {};
+      let backendReady = false;
+      let cart = {};
 
       const menuElement = document.getElementById("menu-items");
       const cartElement = document.getElementById("cart-items");
-      const inventoryElement = document.getElementById("inventory-items");
       const messageElement = document.getElementById("app-message");
       const placeOrderButton = document.getElementById("place-order");
       const checkoutForm = document.getElementById("checkout-form");
       const receiptElement = document.getElementById("customer-receipt");
-      const inventorySection = document.getElementById("inventory");
-      const ownerViewToggle = document.getElementById("owner-view-toggle");
-      const orderInventoryGrid = document.getElementById(
-        "order-inventory-grid",
+      const reviewForm = document.getElementById("review-form");
+      const reviewStatus = document.getElementById("review-status");
+      const reviewSubmitButton = reviewForm.querySelector(
+        'button[type="submit"]',
       );
+      const reviewRadios = [
+        ...reviewForm.querySelectorAll('input[name="reviewRating"]'),
+      ];
 
-      function renderReceipt(order) {
-        document.getElementById("receipt-order-number").textContent =
-          order.orderNumber;
-        document.getElementById("receipt-date").textContent =
-          new Date().toLocaleString("en-PH", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          });
-        document.getElementById("receipt-customer").textContent =
-          order.customerName;
-        document.getElementById("receipt-contact").textContent =
-          order.contactNumber;
-        document.getElementById("receipt-payment").textContent =
-          order.paymentMethod;
-        document.getElementById("receipt-fulfillment").textContent =
-          order.fulfillmentMethod;
-        document.getElementById("receipt-address").textContent =
-          order.deliveryAddress;
-        document
-          .getElementById("receipt-address-row")
-          .classList.toggle("hidden", order.fulfillmentMethod !== "Delivery");
-        document
-          .getElementById("receipt-pickup-row")
-          .classList.toggle("hidden", order.fulfillmentMethod !== "Pickup");
-        document.getElementById("receipt-total").textContent = money.format(
-          order.total,
-        );
-        document.getElementById("receipt-items").innerHTML = order.items
-          .map(
-            ({ product, quantity }) => `
-              <div class="flex items-center justify-between gap-3 py-3 text-sm">
-                <span class="text-stone-700">${product.name} × ${quantity}</span>
-                <span class="font-semibold text-stone-900">${money.format(product.price * quantity)}</span>
-              </div>
-            `,
-          )
-          .join("");
-        receiptElement.hidden = false;
+      function showMessage(message, isError) {
+        messageElement.textContent = message;
+        messageElement.className =
+          "mt-6 rounded-xl border px-4 py-3 text-sm " +
+          (isError
+            ? "border-red-200 bg-red-50 text-red-800"
+            : "border-emerald-200 bg-emerald-50 text-emerald-900");
       }
 
       function updateFulfillmentFields() {
@@ -928,60 +906,62 @@
         document.getElementById("pickup-instructions").hidden = isDelivery;
       }
 
-      function showMessage(message, isError) {
-        messageElement.textContent = message;
-        messageElement.className =
-          "mt-6 rounded-xl border px-4 py-3 text-sm " +
-          (isError
-            ? "border-red-200 bg-red-50 text-red-800"
-            : "border-emerald-200 bg-emerald-50 text-emerald-900");
-      }
+      function renderReceipt(order) {
+        document.getElementById("receipt-order-number").textContent =
+          order.order_number;
+        document.getElementById("receipt-date").textContent =
+          new Date(order.created_at).toLocaleString("en-PH", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          });
+        document.getElementById("receipt-customer").textContent =
+          order.customerName;
+        document.getElementById("receipt-contact").textContent =
+          order.contactNumber;
+        document.getElementById("receipt-payment").textContent =
+          order.paymentMethod;
+        document.getElementById("receipt-fulfillment").textContent =
+          order.fulfillmentMethod;
+        document.getElementById("receipt-address").textContent =
+          order.deliveryAddress || "";
+        document
+          .getElementById("receipt-address-row")
+          .classList.toggle("hidden", order.fulfillmentMethod !== "Delivery");
+        document
+          .getElementById("receipt-pickup-row")
+          .classList.toggle("hidden", order.fulfillmentMethod !== "Pickup");
+        document.getElementById("receipt-total").textContent = money.format(
+          Number(order.total),
+        );
 
-      function loadInventory() {
-        const saved = localStorage.getItem(storageKey);
-        if (saved === null) return;
-        try {
-          const parsed = JSON.parse(saved);
-          for (const product of products) {
-            if (!Object.prototype.hasOwnProperty.call(parsed, product.id)) {
-              inventory[product.id] = product.initialStock;
-              continue;
-            }
-            const quantity = parsed[product.id];
-            if (!Number.isSafeInteger(quantity) || quantity < 0) {
-              throw new Error("Saved stock data is invalid.");
-            }
-            inventory[product.id] = quantity;
-          }
-        } catch (error) {
-          inventory = { ...defaultStock };
-          showMessage(
-            "Saved inventory could not be read. Showing the sample starting stock; update stock to save a fresh inventory.",
-            true,
-          );
-          console.error("Could not load saved inventory:", error);
-        }
-      }
-
-      function saveInventory(nextInventory) {
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(nextInventory));
-        } catch (error) {
-          showMessage(
-            "Inventory could not be saved in this browser. Your changes were not applied.",
-            true,
-          );
-          console.error("Could not save inventory:", error);
-          return false;
-        }
-        inventory = nextInventory;
-        return true;
+        const receiptItems = document.getElementById("receipt-items");
+        receiptItems.replaceChildren(
+          ...order.items.map((item) => {
+            const row = document.createElement("div");
+            row.className =
+              "flex items-center justify-between gap-3 py-3 text-sm";
+            const name = document.createElement("span");
+            name.className = "text-stone-700";
+            name.textContent = `${item.product_name} × ${item.quantity}`;
+            const amount = document.createElement("span");
+            amount.className = "font-semibold text-stone-900";
+            amount.textContent = money.format(Number(item.line_total));
+            row.append(name, amount);
+            return row;
+          }),
+        );
+        receiptElement.hidden = false;
       }
 
       function renderMenu() {
         menuElement.innerHTML = products
           .map((product) => {
-            const stock = inventory[product.id];
+            const isAvailable = availability[product.id] === true;
+            const status = !backendReady
+              ? "Unavailable"
+              : isAvailable
+                ? "Available"
+                : "Sold out";
             const options = Array.from(
               { length: 10 },
               (_, index) =>
@@ -997,14 +977,14 @@
               <p class="mt-1 min-h-10 text-sm leading-5 text-stone-500">${product.description}</p>
               <div class="mt-4 flex items-center justify-between">
                 <span class="text-xl font-extrabold text-emerald-950">${money.format(product.price)}</span>
-                <span class="text-xs font-medium ${stock > 0 ? "text-stone-500" : "font-bold text-red-600"}">${stock > 0 ? "Available" : "Sold out"}</span>
+                <span class="text-xs font-medium ${isAvailable ? "text-stone-500" : "font-bold text-red-600"}">${status}</span>
               </div>
               <div class="mt-4 flex gap-2">
                 <label class="sr-only" for="quantity-${product.id}">Quantity of ${product.name}</label>
-                <select id="quantity-${product.id}" class="min-h-11 w-20 rounded-lg border border-stone-200 bg-white px-3 text-sm" ${stock === 0 ? "disabled" : ""}>
-                  ${stock > 0 ? options : '<option value="0">0</option>'}
+                <select id="quantity-${product.id}" class="min-h-11 w-20 rounded-lg border border-stone-200 bg-white px-3 text-sm" ${!backendReady || !isAvailable ? "disabled" : ""}>
+                  ${isAvailable ? options : '<option value="0">0</option>'}
                 </select>
-                <button type="button" data-add="${product.id}" class="min-h-11 flex-1 rounded-lg bg-emerald-900 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300" ${stock === 0 ? "disabled" : ""}>
+                <button type="button" data-add="${product.id}" class="min-h-11 flex-1 rounded-lg bg-emerald-900 px-3 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300" ${!backendReady || !isAvailable ? "disabled" : ""}>
                   Add to order
                 </button>
               </div>
@@ -1031,7 +1011,11 @@
         document
           .getElementById("cart-empty")
           .classList.toggle("hidden", cartProducts.length > 0);
-        placeOrderButton.disabled = cartProducts.length === 0;
+        const hasUnavailableItems = cartProducts.some(
+          (product) => availability[product.id] !== true,
+        );
+        placeOrderButton.disabled =
+          cartProducts.length === 0 || !backendReady || hasUnavailableItems;
         cartElement.innerHTML = cartProducts
           .map(
             (product) => `
@@ -1050,49 +1034,62 @@
           .join("");
       }
 
-      function renderInventory() {
-        inventoryElement.innerHTML = products
-          .map(
-            (product) => `
-          <div class="flex flex-wrap items-center justify-between gap-3 py-4">
-            <div class="min-w-36">
-              <p class="font-semibold text-stone-800">${product.name}</p>
-              <p class="mt-1 text-sm text-stone-500">Available: <span class="font-bold text-emerald-900">${inventory[product.id]}</span></p>
-            </div>
-            <form data-stock-form="${product.id}" class="flex items-center gap-2">
-              <label class="sr-only" for="stock-${product.id}">Quantity of ${product.name} to add</label>
-              <input id="stock-${product.id}" name="quantity" type="number" min="1" step="1" inputmode="numeric" placeholder="Qty" required class="min-h-10 w-20 rounded-lg border border-stone-200 px-3 text-sm" />
-              <button type="submit" class="min-h-10 rounded-lg border border-emerald-800 px-3 text-sm font-bold text-emerald-900 transition hover:bg-emerald-50">Add stock</button>
-            </form>
-          </div>
-        `,
-          )
-          .join("");
+      async function refreshAvailability() {
+        const { data, error } = await storeDb.rpc("get_public_availability");
+        if (error) throw error;
+        if (!Array.isArray(data)) {
+          throw new Error("Availability response was not a list.");
+        }
+
+        const nextAvailability = Object.fromEntries(
+          data.map((item) => [item.product_id, item.in_stock === true]),
+        );
+        if (products.some((product) => !(product.id in nextAvailability))) {
+          throw new Error("Inventory is missing one or more menu products.");
+        }
+
+        availability = nextAvailability;
+        backendReady = true;
+        placeOrderButton.disabled =
+          Object.keys(cart).length === 0 || !backendReady;
+        reviewSubmitButton.disabled = false;
+        renderMenu();
+        renderCart();
+      }
+
+      function setBackendUnavailable(message, error) {
+        backendReady = false;
+        availability = {};
+        placeOrderButton.disabled = true;
+        reviewSubmitButton.disabled = true;
+        renderMenu();
+        renderCart();
+        showMessage(message, true);
+        reviewStatus.textContent = message;
+        if (error) console.error("Online store setup error:", error);
       }
 
       menuElement.addEventListener("click", (event) => {
         const button = event.target.closest("[data-add]");
         if (!button) return;
+        if (!backendReady) {
+          showMessage("Online ordering is not available right now.", true);
+          return;
+        }
         const product = products.find((item) => item.id === button.dataset.add);
+        if (!product || availability[product.id] !== true) return;
         const quantity = Number(
           document.getElementById(`quantity-${product.id}`).value,
         );
-        if (
-          !Number.isSafeInteger(quantity) ||
-          quantity < 1 ||
-          quantity > inventory[product.id] - (cart[product.id] || 0)
-        ) {
-          showMessage(
-            "That quantity isn’t available. Please choose a smaller quantity.",
-            true,
-          );
+        if (!Number.isSafeInteger(quantity) || quantity < 1) {
+          showMessage("Choose a valid quantity.", true);
           return;
         }
         cart[product.id] = (cart[product.id] || 0) + quantity;
         receiptElement.hidden = true;
         renderCart();
         showMessage(
-          `${quantity} ${product.name} ${quantity === 1 ? "added" : "added"} to your order.`,
+          `${quantity} ${product.name} added to your order.`,
           false,
         );
       });
@@ -1105,65 +1102,34 @@
         renderCart();
       });
 
-      inventoryElement.addEventListener("submit", (event) => {
-        const form = event.target.closest("[data-stock-form]");
-        if (!form) return;
+      checkoutForm.addEventListener("submit", async (event) => {
         event.preventDefault();
-        const productId = form.dataset.stockForm;
-        const amount = Number(new FormData(form).get("quantity"));
-        if (
-          !Number.isSafeInteger(amount) ||
-          amount < 1 ||
-          inventory[productId] + amount > Number.MAX_SAFE_INTEGER
-        ) {
-          showMessage("Enter a valid whole number of stock to add.", true);
+        if (!backendReady || !storeDb) {
+          showMessage(
+            "Online ordering is not configured. Please contact the business directly.",
+            true,
+          );
           return;
         }
-        const nextInventory = {
-          ...inventory,
-          [productId]: inventory[productId] + amount,
-        };
-        if (saveInventory(nextInventory)) {
-          renderMenu();
-          renderInventory();
-          showMessage(
-            `Added ${amount} ${products.find((item) => item.id === productId).name} to stock.`,
-            false,
-          );
-        }
-      });
 
-      checkoutForm.addEventListener("submit", (event) => {
-        event.preventDefault();
         const customerName = document
           .getElementById("customer-name")
           .value.trim();
-        if (!customerName) {
-          showMessage("Enter the customer name to place this order.", true);
-          document.getElementById("customer-name").focus();
-          return;
-        }
         const contactNumber = document
           .getElementById("customer-contact")
           .value.trim();
-        if (!contactNumber) {
-          showMessage("Enter a contact number for this order.", true);
-          document.getElementById("customer-contact").focus();
-          return;
-        }
         const fulfillmentMethod =
           document.getElementById("fulfillment-method").value;
         const deliveryAddress = document
           .getElementById("delivery-address")
           .value.trim();
-        if (fulfillmentMethod === "Delivery" && !deliveryAddress) {
-          showMessage("Enter the complete delivery address.", true);
-          document.getElementById("delivery-address").focus();
-          return;
-        }
         const orderItems = products
           .filter((product) => cart[product.id] > 0)
-          .map((product) => ({ product, quantity: cart[product.id] }));
+          .map((product) => ({
+            product_id: product.id,
+            quantity: cart[product.id],
+          }));
+
         if (orderItems.length === 0) {
           showMessage(
             "Add at least one menu item before placing an order.",
@@ -1171,42 +1137,101 @@
           );
           return;
         }
-
-        const nextInventory = { ...inventory };
-        for (const { product, quantity } of orderItems) {
-          const productId = product.id;
-          if (quantity > nextInventory[productId]) {
-            showMessage(
-              "There is not enough stock to complete this order. Please review your quantities.",
-              true,
-            );
-            return;
-          }
-          nextInventory[productId] -= quantity;
+        if (
+          orderItems.some((item) => availability[item.product_id] !== true)
+        ) {
+          showMessage(
+            "One or more items are sold out. Remove them from your order before continuing.",
+            true,
+          );
+          return;
         }
-        if (!saveInventory(nextInventory)) return;
-        const orderTotal = orderItems.reduce(
-          (sum, { product, quantity }) => sum + product.price * quantity,
-          0,
-        );
+
+        placeOrderButton.disabled = true;
+        placeOrderButton.textContent = "Submitting order…";
+        let response;
+        try {
+          response = await storeDb.rpc("place_order", {
+            p_customer_name: customerName,
+            p_contact_number: contactNumber,
+            p_fulfillment_method: fulfillmentMethod,
+            p_delivery_address: deliveryAddress || null,
+            p_payment_method: document.getElementById("payment-method").value,
+            p_customer_data_consent:
+              document.getElementById("order-data-consent").checked,
+            p_items: orderItems,
+          });
+        } catch (error) {
+          placeOrderButton.textContent = "Place your order";
+          console.error("Order submission failed:", error);
+          showMessage(
+            "We couldn’t reach the online store. Please try again or contact the business.",
+            true,
+          );
+          try {
+            await refreshAvailability();
+          } catch (refreshError) {
+            setBackendUnavailable(
+              "Online stock status could not be refreshed. Please reload the page.",
+              refreshError,
+            );
+          }
+          renderCart();
+          return;
+        }
+        const { data, error } = response;
+        placeOrderButton.textContent = "Place your order";
+
+        if (error) {
+          console.error("Order submission failed:", error);
+          const message = String(error.message || "").includes("INSUFFICIENT_STOCK")
+            ? "Some items just sold out. Please refresh the menu and try again."
+            : "We couldn’t save your order. Please try again or contact the business.";
+          showMessage(message, true);
+          try {
+            await refreshAvailability();
+          } catch (refreshError) {
+            setBackendUnavailable(
+              "Online stock status could not be refreshed. Please reload the page.",
+              refreshError,
+            );
+          }
+          renderCart();
+          return;
+        }
+
+        if (!data || !data.order_number || !Array.isArray(data.items)) {
+          setBackendUnavailable(
+            "The order response was incomplete. Contact the business before submitting again.",
+            new Error("Invalid order response."),
+          );
+          return;
+        }
+
         renderReceipt({
-          orderNumber: `GB-${Date.now().toString(36).toUpperCase()}`,
+          ...data,
           customerName,
           contactNumber,
           paymentMethod: document.getElementById("payment-method").value,
           fulfillmentMethod,
           deliveryAddress,
-          items: orderItems,
-          total: orderTotal,
         });
         cart = {};
-        renderMenu();
-        renderCart();
-        renderInventory();
-        showMessage(
-          `Order placed for ${customerName}. The customer receipt is ready below.`,
-          false,
-        );
+        checkoutForm.reset();
+        updateFulfillmentFields();
+
+        try {
+          await refreshAvailability();
+          showMessage(
+            `Order ${data.order_number} was received. Your receipt is ready below.`,
+            false,
+          );
+        } catch (refreshError) {
+          setBackendUnavailable(
+            `Order ${data.order_number} was received, but current stock status could not be loaded. Reload the page before placing another order.`,
+            refreshError,
+          );
+        }
         receiptElement.scrollIntoView({ behavior: "smooth", block: "start" });
       });
 
@@ -1214,80 +1239,71 @@
         window.print();
       });
 
-      const reviewForm = document.getElementById("review-form");
-      const reviewRadios = [
-        ...reviewForm.querySelectorAll('input[name="reviewRating"]'),
-      ];
-      const reviewStatus = document.getElementById("review-status");
-
       reviewRadios.forEach((radio) => {
         radio.addEventListener("change", () => {
           const rating = Number(radio.value);
           reviewRadios.forEach((option) => {
             const star = option.nextElementSibling;
-            star.classList.toggle(
-              "text-amber-400",
-              Number(option.value) <= rating,
-            );
-            star.classList.toggle(
-              "text-stone-300",
-              Number(option.value) > rating,
-            );
+            star.classList.toggle("text-amber-400", Number(option.value) <= rating);
+            star.classList.toggle("text-stone-300", Number(option.value) > rating);
           });
         });
       });
 
-      reviewForm.addEventListener("submit", (event) => {
+      reviewForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (!backendReady || !storeDb) {
+          reviewStatus.textContent =
+            "Online reviews are not configured. Please contact the business directly.";
+          return;
+        }
+
         const formData = new FormData(reviewForm);
-        const reviewName = String(formData.get("reviewName") || "").trim();
-        const reviewRating = String(formData.get("reviewRating"));
-        const reviewMessage = String(
-          formData.get("reviewMessage") || "",
-        ).trim();
-        const emailBody = [
-          `Name: ${reviewName || "Not provided"}`,
-          `Rating: ${reviewRating}/5 stars`,
-          "",
-          "Review:",
-          reviewMessage,
-        ].join("\n");
-        const mailto = `mailto:JersonBaguio978@gmail.com?subject=${encodeURIComponent("Customer review - Grahambar & Musubi Bites")}&body=${encodeURIComponent(emailBody)}`;
-        reviewStatus.textContent =
-          "Your email app is opening with your review. Send the email to submit it.";
-        window.location.href = mailto;
+        reviewSubmitButton.disabled = true;
+        try {
+          const { error } = await storeDb.from("reviews").insert({
+            customer_name: String(formData.get("reviewName") || "").trim(),
+            rating: Number(formData.get("reviewRating")),
+            body: String(formData.get("reviewMessage") || "").trim(),
+            consent: document.getElementById("review-consent").checked,
+          });
+          if (error) throw error;
+
+          reviewForm.reset();
+          reviewRadios.forEach((option) => {
+            option.nextElementSibling.classList.remove("text-amber-400");
+            option.nextElementSibling.classList.add("text-stone-300");
+          });
+          reviewStatus.textContent =
+            "Thank you. Your review was received for owner moderation.";
+        } catch (error) {
+          console.error("Review submission failed:", error);
+          reviewStatus.textContent =
+            "We couldn’t save your review. Please try again.";
+        } finally {
+          reviewSubmitButton.disabled = !backendReady;
+        }
       });
 
       document
         .getElementById("fulfillment-method")
         .addEventListener("change", updateFulfillmentFields);
       updateFulfillmentFields();
-
-      ownerViewToggle.addEventListener("click", () => {
-        const opening = inventorySection.hidden;
-        inventorySection.hidden = !opening;
-        ownerViewToggle.setAttribute("aria-expanded", String(opening));
-        ownerViewToggle.textContent = opening
-          ? "Hide owner view"
-          : "Owner view";
-        orderInventoryGrid.classList.toggle("max-w-3xl", !opening);
-        orderInventoryGrid.classList.toggle("max-w-7xl", opening);
-        orderInventoryGrid.classList.toggle(
-          "lg:grid-cols-[1.05fr_0.95fr]",
-          opening,
-        );
-        if (opening) {
-          inventorySection.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }
-      });
-
-      loadInventory();
       renderMenu();
       renderCart();
-      renderInventory();
+
+      if (!storeDb) {
+        setBackendUnavailable(
+          "Online ordering and reviews aren’t set up yet. Please contact the business directly.",
+        );
+      } else {
+        refreshAvailability().catch((error) => {
+          setBackendUnavailable(
+            "Online ordering and reviews are temporarily unavailable. Please contact the business directly.",
+            error,
+          );
+        });
+      }
     </script>
   </body>
 </html>

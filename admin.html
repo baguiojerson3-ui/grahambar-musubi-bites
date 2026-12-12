@@ -1,0 +1,958 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Private owner dashboard for Grahambar & Musubi Bites."
+    />
+    <title>Owner dashboard | Grahambar &amp; Musubi Bites</title>
+    <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        background:
+          linear-gradient(rgba(255, 250, 242, 0.9), rgba(255, 250, 242, 0.9)),
+          url("./logo.jpg") center / cover fixed;
+      }
+
+      :focus-visible {
+        outline: 3px solid #f59e0b;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen bg-[#fffaf2] text-stone-900 antialiased">
+    <header class="border-b border-orange-100 bg-white/90">
+      <div
+        class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8"
+      >
+        <a
+          href="./index.html"
+          class="flex items-center gap-3"
+          aria-label="Back to Grahambar and Musubi Bites menu"
+        >
+          <img
+            src="./logo.jpg"
+            alt=""
+            class="h-12 w-12 rounded-full border border-orange-100 object-cover"
+          />
+          <span>
+            <span class="block font-extrabold text-emerald-950"
+              >Grahambar &amp;</span
+            >
+            <span class="block text-xs font-medium tracking-wide text-stone-500"
+              >MUSUBI BITES</span
+            >
+          </span>
+        </a>
+        <a
+          href="./index.html"
+          class="rounded-full border border-stone-200 px-4 py-2 text-sm font-semibold text-stone-700 hover:border-emerald-800 hover:text-emerald-900"
+          >View store</a
+        >
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-14">
+      <div
+        id="setup-warning"
+        hidden
+        class="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+        role="alert"
+      ></div>
+
+      <section
+        id="login-panel"
+        class="mx-auto max-w-md rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8"
+        aria-labelledby="login-title"
+      >
+        <p
+          class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+        >
+          Private owner access
+        </p>
+        <h1
+          id="login-title"
+          class="mt-2 text-3xl font-extrabold text-emerald-950"
+        >
+          Sign in
+        </h1>
+        <p class="mt-2 text-sm leading-6 text-stone-500">
+          Review store orders, customer reviews, and inventory.
+        </p>
+        <form id="login-form" class="mt-6 space-y-4">
+          <div>
+            <label
+              for="login-email"
+              class="mb-1.5 block text-sm font-semibold text-stone-700"
+              >Owner email</label
+            >
+            <input
+              id="login-email"
+              type="email"
+              autocomplete="username"
+              required
+              class="min-h-11 w-full rounded-lg border border-stone-200 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label
+              for="login-password"
+              class="mb-1.5 block text-sm font-semibold text-stone-700"
+              >Password</label
+            >
+            <input
+              id="login-password"
+              type="password"
+              autocomplete="current-password"
+              required
+              class="min-h-11 w-full rounded-lg border border-stone-200 px-3 text-sm"
+            />
+          </div>
+          <button
+            id="login-submit"
+            type="submit"
+            class="min-h-12 w-full rounded-xl bg-emerald-900 px-5 font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+          >
+            Sign in to dashboard
+          </button>
+          <button
+            id="request-password-reset"
+            type="button"
+            class="text-sm font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-700"
+          >
+            Forgot or reset your password?
+          </button>
+          <p
+            id="login-status"
+            class="min-h-5 text-sm text-stone-600"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+        <p class="mt-3 text-xs leading-5 text-stone-500">
+          Public sign-up is disabled to keep this dashboard private.
+          <a
+            id="create-owner-account"
+            href="https://supabase.com/dashboard"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-semibold text-emerald-900 underline underline-offset-4"
+            >Create the owner account in Supabase</a
+          >.
+        </p>
+      </section>
+
+      <section
+        id="password-reset-panel"
+        hidden
+        class="mx-auto max-w-md rounded-3xl border border-orange-100 bg-white p-6 shadow-sm sm:p-8"
+        aria-labelledby="password-reset-title"
+      >
+        <p
+          class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+        >
+          Owner account
+        </p>
+        <h1
+          id="password-reset-title"
+          class="mt-2 text-3xl font-extrabold text-emerald-950"
+        >
+          Set a new password
+        </h1>
+        <form id="password-reset-form" class="mt-6 space-y-4">
+          <div>
+            <label
+              for="new-password"
+              class="mb-1.5 block text-sm font-semibold text-stone-700"
+              >New password</label
+            >
+            <input
+              id="new-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+              class="min-h-11 w-full rounded-lg border border-stone-200 px-3 text-sm"
+            />
+          </div>
+          <div>
+            <label
+              for="confirm-password"
+              class="mb-1.5 block text-sm font-semibold text-stone-700"
+              >Confirm new password</label
+            >
+            <input
+              id="confirm-password"
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              required
+              class="min-h-11 w-full rounded-lg border border-stone-200 px-3 text-sm"
+            />
+          </div>
+          <button
+            id="save-new-password"
+            type="submit"
+            class="min-h-12 w-full rounded-xl bg-emerald-900 px-5 font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-stone-300"
+          >
+            Save new password
+          </button>
+          <p
+            id="password-reset-status"
+            class="min-h-5 text-sm text-stone-600"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </form>
+      </section>
+
+      <section id="dashboard" hidden aria-labelledby="dashboard-title">
+        <div
+          class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"
+        >
+          <div>
+            <p
+              class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+            >
+              Private owner dashboard
+            </p>
+            <h1
+              id="dashboard-title"
+              class="mt-1 text-3xl font-extrabold text-emerald-950"
+            >
+              Store overview
+            </h1>
+            <p id="owner-email" class="mt-1 text-sm text-stone-500"></p>
+          </div>
+          <div class="flex gap-2">
+            <button
+              id="refresh-dashboard"
+              type="button"
+              class="min-h-11 rounded-full border border-stone-200 px-4 text-sm font-semibold text-stone-700 hover:border-emerald-800 hover:text-emerald-900"
+            >
+              Refresh
+            </button>
+            <button
+              id="sign-out"
+              type="button"
+              class="min-h-11 rounded-full bg-emerald-900 px-4 text-sm font-bold text-white hover:bg-emerald-800"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="dashboard-status"
+          class="mt-6 hidden rounded-xl border px-4 py-3 text-sm"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <section
+          class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          aria-label="Sales and review summary"
+        >
+          <article class="rounded-2xl border border-orange-100 bg-white p-5">
+            <p class="text-sm text-stone-500">All orders</p>
+            <p
+              id="summary-orders"
+              class="mt-2 text-3xl font-extrabold text-emerald-950"
+            >
+              —
+            </p>
+          </article>
+          <article class="rounded-2xl border border-orange-100 bg-white p-5">
+            <p class="text-sm text-stone-500">Sales (excluding cancelled)</p>
+            <p
+              id="summary-sales"
+              class="mt-2 text-3xl font-extrabold text-emerald-950"
+            >
+              —
+            </p>
+          </article>
+          <article class="rounded-2xl border border-orange-100 bg-white p-5">
+            <p class="text-sm text-stone-500">Payments due</p>
+            <p
+              id="summary-due"
+              class="mt-2 text-3xl font-extrabold text-emerald-950"
+            >
+              —
+            </p>
+          </article>
+          <article class="rounded-2xl border border-orange-100 bg-white p-5">
+            <p class="text-sm text-stone-500">Reviews to moderate</p>
+            <p
+              id="summary-reviews"
+              class="mt-2 text-3xl font-extrabold text-emerald-950"
+            >
+              —
+            </p>
+          </article>
+        </section>
+
+        <section
+          class="mt-10"
+          aria-labelledby="orders-title"
+          aria-live="polite"
+        >
+          <div class="flex items-end justify-between gap-4">
+            <div>
+              <p
+                class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+              >
+                Sales
+              </p>
+              <h2
+                id="orders-title"
+                class="mt-1 text-2xl font-extrabold text-emerald-950"
+              >
+                Orders
+              </h2>
+            </div>
+          </div>
+          <div id="orders-list" class="mt-4 grid gap-4"></div>
+        </section>
+
+        <section class="mt-10" aria-labelledby="reviews-title">
+          <p
+            class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+          >
+            Customer feedback
+          </p>
+          <h2
+            id="reviews-title"
+            class="mt-1 text-2xl font-extrabold text-emerald-950"
+          >
+            Reviews
+          </h2>
+          <div id="reviews-list" class="mt-4 grid gap-4"></div>
+        </section>
+
+        <section class="mt-10" aria-labelledby="inventory-title">
+          <p
+            class="text-sm font-bold uppercase tracking-[0.16em] text-orange-600"
+          >
+            Stock control
+          </p>
+          <h2
+            id="inventory-title"
+            class="mt-1 text-2xl font-extrabold text-emerald-950"
+          >
+            Inventory
+          </h2>
+          <p class="mt-2 text-sm text-stone-500">
+            Exact quantities are visible only after owner sign-in.
+          </p>
+          <div id="inventory-list" class="mt-4 divide-y divide-stone-200"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./supabase-config.js"></script>
+    <script>
+      const config = window.STORE_CONFIG || {};
+      const dashboardClient =
+        window.supabase &&
+        typeof window.supabase.createClient === "function" &&
+        config.supabaseUrl &&
+        config.supabaseAnonKey
+          ? window.supabase.createClient(
+              config.supabaseUrl,
+              config.supabaseAnonKey,
+            )
+          : null;
+      const ownerEmail = String(config.ownerEmail || "").toLowerCase();
+      const loginPanel = document.getElementById("login-panel");
+      const passwordResetPanel = document.getElementById(
+        "password-reset-panel",
+      );
+      const dashboard = document.getElementById("dashboard");
+      const loginForm = document.getElementById("login-form");
+      const loginStatus = document.getElementById("login-status");
+      const passwordResetForm = document.getElementById("password-reset-form");
+      const passwordResetStatus = document.getElementById(
+        "password-reset-status",
+      );
+      const setupWarning = document.getElementById("setup-warning");
+      const dashboardStatus = document.getElementById("dashboard-status");
+      const money = new Intl.NumberFormat("en-PH", {
+        style: "currency",
+        currency: "PHP",
+      });
+
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (character) => {
+          const entities = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          };
+          return entities[character];
+        });
+      }
+
+      function showStatus(element, message, isError) {
+        element.textContent = message;
+        element.className =
+          "mt-6 rounded-xl border px-4 py-3 text-sm " +
+          (isError
+            ? "border-red-200 bg-red-50 text-red-800"
+            : "border-emerald-200 bg-emerald-50 text-emerald-900");
+      }
+
+      function showDashboardError(message, error) {
+        showStatus(dashboardStatus, message, true);
+        if (error) console.error("Dashboard operation failed:", error);
+      }
+
+      function showPasswordResetForm() {
+        loginPanel.hidden = true;
+        dashboard.hidden = true;
+        passwordResetPanel.hidden = false;
+      }
+
+      function renderSummary(orders, reviews) {
+        const activeOrders = orders.filter(
+          (order) => order.status !== "cancelled",
+        );
+        document.getElementById("summary-orders").textContent =
+          String(orders.length);
+        document.getElementById("summary-sales").textContent = money.format(
+          activeOrders.reduce((total, order) => total + Number(order.total), 0),
+        );
+        document.getElementById("summary-due").textContent = String(
+          activeOrders.filter((order) => order.payment_status === "due").length,
+        );
+        document.getElementById("summary-reviews").textContent = String(
+          reviews.filter((review) => review.status === "pending").length,
+        );
+      }
+
+      function renderOrders(orders) {
+        const list = document.getElementById("orders-list");
+        if (orders.length === 0) {
+          list.innerHTML =
+            '<p class="rounded-2xl border border-orange-100 bg-white p-5 text-sm text-stone-500">No orders have been placed yet.</p>';
+          return;
+        }
+
+        list.innerHTML = orders
+          .map((order) => {
+            const items = Array.isArray(order.items)
+              ? order.items
+                  .map(
+                    (item) =>
+                      `<li>${escapeHtml(item.product_name)} × ${escapeHtml(item.quantity)} — ${money.format(Number(item.line_total))}</li>`,
+                  )
+                  .join("")
+              : "";
+            const fulfillment = escapeHtml(order.fulfillment_method);
+            const statusOptions = (
+              order.status === "cancelled"
+                ? [["cancelled", "Cancelled (restocked)"]]
+                : [
+                    ["received", "Received"],
+                    ["confirmed", "Confirmed"],
+                    ["completed", "Completed"],
+                    ["cancelled", "Cancelled (restock)"],
+                  ]
+            )
+              .map(
+                ([value, label]) =>
+                  `<option value="${value}" ${order.status === value ? "selected" : ""}>${label}</option>`,
+              )
+              .join("");
+            return `
+              <article class="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 class="font-extrabold text-emerald-950">${escapeHtml(order.order_number)}</h3>
+                    <p class="mt-1 text-xs text-stone-500">${escapeHtml(new Date(order.created_at).toLocaleString("en-PH"))}</p>
+                  </div>
+                  <p class="text-xl font-extrabold text-emerald-950">${money.format(Number(order.total))}</p>
+                </div>
+                <div class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                  <div>
+                    <p class="font-semibold">${escapeHtml(order.customer_name)}</p>
+                    <p class="mt-1 text-stone-600">${escapeHtml(order.contact_number)}</p>
+                    <p class="mt-1 text-stone-600">${fulfillment} · ${escapeHtml(order.payment_method)}</p>
+                    ${order.delivery_address ? `<p class="mt-1 whitespace-pre-line text-stone-600">${escapeHtml(order.delivery_address)}</p>` : ""}
+                  </div>
+                  <ul class="space-y-1 text-stone-700">${items}</ul>
+                </div>
+                <div class="mt-4 flex flex-wrap items-end gap-3 border-t border-stone-100 pt-4">
+                  <label class="text-xs font-semibold text-stone-600">
+                    Order status
+                    <select data-order-status class="mt-1 block min-h-10 rounded-lg border border-stone-200 bg-white px-2 text-sm">
+                      ${statusOptions}
+                    </select>
+                  </label>
+                  <label class="text-xs font-semibold text-stone-600">
+                    Payment
+                    <select data-payment-status class="mt-1 block min-h-10 rounded-lg border border-stone-200 bg-white px-2 text-sm">
+                      <option value="due" ${order.payment_status === "due" ? "selected" : ""}>Due</option>
+                      <option value="paid" ${order.payment_status === "paid" ? "selected" : ""} ${order.status === "cancelled" ? "disabled" : ""}>Paid</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    data-save-order="${escapeHtml(order.id)}"
+                    class="min-h-10 rounded-lg bg-emerald-900 px-4 text-sm font-bold text-white hover:bg-emerald-800"
+                  >
+                    Save order
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function renderReviews(reviews) {
+        const list = document.getElementById("reviews-list");
+        if (reviews.length === 0) {
+          list.innerHTML =
+            '<p class="rounded-2xl border border-orange-100 bg-white p-5 text-sm text-stone-500">No reviews have been submitted yet.</p>';
+          return;
+        }
+
+        list.innerHTML = reviews
+          .map(
+            (review) => `
+              <article class="rounded-2xl border border-orange-100 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-emerald-950">${escapeHtml(review.customer_name || "Guest")}</p>
+                    <p class="mt-1 text-amber-500" aria-label="${escapeHtml(review.rating)} out of 5 stars">${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}</p>
+                    <p class="mt-1 text-xs text-stone-500">${escapeHtml(new Date(review.created_at).toLocaleString("en-PH"))}</p>
+                  </div>
+                  <label class="text-xs font-semibold text-stone-600">
+                    Review status
+                    <select data-review-status class="mt-1 block min-h-10 rounded-lg border border-stone-200 bg-white px-2 text-sm">
+                      <option value="pending" ${review.status === "pending" ? "selected" : ""}>Pending</option>
+                      <option value="approved" ${review.status === "approved" ? "selected" : ""}>Approved</option>
+                      <option value="hidden" ${review.status === "hidden" ? "selected" : ""}>Hidden</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="mt-4 whitespace-pre-line text-sm leading-6 text-stone-700">${escapeHtml(review.body)}</p>
+                <button
+                  type="button"
+                  data-save-review="${escapeHtml(review.id)}"
+                  class="mt-4 min-h-10 rounded-lg bg-emerald-900 px-4 text-sm font-bold text-white hover:bg-emerald-800"
+                >
+                  Save review status
+                </button>
+              </article>
+            `,
+          )
+          .join("");
+      }
+
+      function renderInventory(products) {
+        const list = document.getElementById("inventory-list");
+        list.innerHTML = products
+          .map(
+            (product) => `
+              <form data-stock-form="${escapeHtml(product.id)}" class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <p class="font-semibold text-stone-800">${escapeHtml(product.name)}</p>
+                  <p class="mt-1 text-sm text-stone-500">${money.format(Number(product.price))} each</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="sr-only" for="stock-${escapeHtml(product.id)}">Current stock of ${escapeHtml(product.name)}</label>
+                  <input id="stock-${escapeHtml(product.id)}" name="stock" type="number" min="0" step="1" max="2147483647" value="${escapeHtml(product.stock)}" required class="min-h-10 w-28 rounded-lg border border-stone-200 px-3 text-sm" />
+                  <button type="submit" class="min-h-10 rounded-lg border border-emerald-800 px-3 text-sm font-bold text-emerald-900 hover:bg-emerald-50">Save stock</button>
+                </div>
+              </form>
+            `,
+          )
+          .join("");
+      }
+
+      async function loadAllRows(table, columns) {
+        const rows = [];
+        for (let offset = 0; ; offset += 1000) {
+          const { data, error } = await dashboardClient
+            .from(table)
+            .select(columns)
+            .order("created_at", { ascending: false })
+            .range(offset, offset + 999);
+          if (error) throw error;
+          rows.push(...data);
+          if (data.length < 1000) return rows;
+        }
+      }
+
+      async function loadDashboard() {
+        dashboardStatus.classList.add("hidden");
+        const [orders, reviews, products] = await Promise.all([
+          loadAllRows("orders", "*"),
+          loadAllRows("reviews", "*"),
+          dashboardClient
+            .from("products")
+            .select("id, name, price, stock")
+            .order("name"),
+        ]);
+        if (products.error) throw products.error;
+
+        renderSummary(orders, reviews);
+        renderOrders(orders);
+        renderReviews(reviews);
+        renderInventory(products.data);
+      }
+
+      let activeDashboardUserId = null;
+      let passwordRecoveryMode = false;
+
+      function handleSession(session) {
+        if (passwordRecoveryMode) {
+          showPasswordResetForm();
+          return;
+        }
+        if (!session) {
+          activeDashboardUserId = null;
+          dashboard.hidden = true;
+          loginPanel.hidden = false;
+          return;
+        }
+
+        if (
+          !session.user.email ||
+          session.user.email.toLowerCase() !== ownerEmail
+        ) {
+          activeDashboardUserId = null;
+          dashboardClient.auth
+            .signOut()
+            .then(({ error }) => {
+              if (error) throw error;
+              loginPanel.hidden = false;
+              dashboard.hidden = true;
+              loginStatus.textContent = "This account is not the store owner.";
+            })
+            .catch((error) =>
+              showStatus(loginStatus, "Could not end this session.", true),
+            );
+          return;
+        }
+
+        if (
+          activeDashboardUserId === session.user.id &&
+          !dashboard.hidden
+        ) {
+          return;
+        }
+        activeDashboardUserId = session.user.id;
+        loginPanel.hidden = true;
+        dashboard.hidden = false;
+        document.getElementById("owner-email").textContent =
+          `Signed in as ${session.user.email}`;
+        loadDashboard().catch((error) =>
+          showDashboardError(
+            "Could not load sales, reviews, or inventory. Check the Supabase setup and try again.",
+            error,
+          ),
+        );
+      }
+
+      if (!dashboardClient || !ownerEmail) {
+        setupWarning.hidden = false;
+        setupWarning.textContent =
+          "Supabase is not configured. Follow supabase/SETUP.md before using owner sign-in.";
+        loginForm.querySelectorAll("input, button").forEach((input) => {
+          input.disabled = true;
+        });
+      } else {
+        document.getElementById("login-email").value = config.ownerEmail;
+        const ownerAccountLink = document.getElementById(
+          "create-owner-account",
+        );
+        try {
+          const projectRef = new URL(config.supabaseUrl).hostname.split(".")[0];
+          ownerAccountLink.href = `https://supabase.com/dashboard/project/${encodeURIComponent(projectRef)}/auth/users`;
+        } catch (error) {
+          console.error("Could not construct Supabase project link:", error);
+        }
+        dashboardClient.auth.onAuthStateChange((event, session) => {
+          if (event === "PASSWORD_RECOVERY") {
+            passwordRecoveryMode = true;
+            showPasswordResetForm();
+            return;
+          }
+          handleSession(session);
+        });
+        dashboardClient.auth
+          .getSession()
+          .then(({ data, error }) => {
+            if (error) throw error;
+            if (passwordRecoveryMode) {
+              showPasswordResetForm();
+            } else {
+              handleSession(data.session);
+            }
+          })
+          .catch((error) =>
+            showStatus(loginStatus, "Could not check the sign-in session.", true),
+          );
+      }
+
+      loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!dashboardClient) return;
+        const email = document.getElementById("login-email").value.trim();
+        const password = document.getElementById("login-password").value;
+        if (email.toLowerCase() !== ownerEmail) {
+          showStatus(loginStatus, "This account is not the store owner.", true);
+          return;
+        }
+        document.getElementById("login-submit").disabled = true;
+        try {
+          const { data, error } =
+            await dashboardClient.auth.signInWithPassword({
+              email,
+              password,
+            });
+          if (error) throw error;
+          document.getElementById("login-password").value = "";
+          handleSession(data.session);
+        } catch (error) {
+          showStatus(
+            loginStatus,
+            "Sign-in failed. Check your email and password, then try again.",
+            true,
+          );
+          console.error("Owner sign-in failed:", error);
+        } finally {
+          document.getElementById("login-submit").disabled = false;
+        }
+      });
+
+      document
+        .getElementById("request-password-reset")
+        .addEventListener("click", async () => {
+          if (!dashboardClient) return;
+          const email = document.getElementById("login-email").value.trim();
+          if (email.toLowerCase() !== ownerEmail) {
+            showStatus(
+              loginStatus,
+              "Enter the configured owner email to request a reset.",
+              true,
+            );
+            return;
+          }
+          if (!["http:", "https:"].includes(window.location.protocol)) {
+            showStatus(
+              loginStatus,
+              "Password reset must be requested from the deployed HTTPS dashboard.",
+              true,
+            );
+            return;
+          }
+
+          const button = document.getElementById("request-password-reset");
+          button.disabled = true;
+          try {
+            const redirectTo = new URL("./admin.html", window.location.href).href;
+            const { error } = await dashboardClient.auth.resetPasswordForEmail(
+              ownerEmail,
+              { redirectTo },
+            );
+            if (error) throw error;
+            showStatus(
+              loginStatus,
+              "If the owner account exists, a password reset link has been sent to its email.",
+              false,
+            );
+          } catch (error) {
+            showStatus(
+              loginStatus,
+              "Could not send the reset email. Check the Supabase redirect URL settings and try again.",
+              true,
+            );
+            console.error("Password reset request failed:", error);
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+      passwordResetForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!dashboardClient || !passwordRecoveryMode) return;
+        const password = document.getElementById("new-password").value;
+        const confirmation =
+          document.getElementById("confirm-password").value;
+        if (password.length < 8) {
+          showStatus(
+            passwordResetStatus,
+            "Choose a password with at least 8 characters.",
+            true,
+          );
+          return;
+        }
+        if (password !== confirmation) {
+          showStatus(passwordResetStatus, "The passwords do not match.", true);
+          return;
+        }
+
+        const submitButton = document.getElementById("save-new-password");
+        submitButton.disabled = true;
+        try {
+          const { error } = await dashboardClient.auth.updateUser({ password });
+          if (error) throw error;
+          passwordRecoveryMode = false;
+          passwordResetForm.reset();
+          passwordResetPanel.hidden = true;
+          loginPanel.hidden = false;
+          showStatus(
+            loginStatus,
+            "Password updated. Sign in with your new password.",
+            false,
+          );
+          try {
+            const { error: signOutError } =
+              await dashboardClient.auth.signOut();
+            if (signOutError) throw signOutError;
+          } catch (error) {
+            showStatus(
+              loginStatus,
+              "Password updated, but this session could not be ended. Sign out and sign in again.",
+              true,
+            );
+            console.error("Could not end the password-reset session:", error);
+          }
+        } catch (error) {
+          showStatus(
+            passwordResetStatus,
+            "Could not update the password. Request a new reset link and try again.",
+            true,
+          );
+          console.error("Password update failed:", error);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.getElementById("sign-out").addEventListener("click", async () => {
+        try {
+          const { error } = await dashboardClient.auth.signOut();
+          if (error) throw error;
+          loginStatus.textContent = "You are signed out.";
+        } catch (error) {
+          showDashboardError("Could not sign out. Please try again.", error);
+        }
+      });
+
+      document
+        .getElementById("refresh-dashboard")
+        .addEventListener("click", () => {
+          loadDashboard().catch((error) =>
+            showDashboardError("Could not refresh dashboard data.", error),
+          );
+        });
+
+      document
+        .getElementById("orders-list")
+        .addEventListener("click", async (event) => {
+          const button = event.target.closest("[data-save-order]");
+          if (!button) return;
+          const orderId = button.dataset.saveOrder;
+          if (!/^[0-9a-f-]{36}$/i.test(orderId)) {
+            showDashboardError("Invalid order identifier.");
+            return;
+          }
+          const card = button.closest("article");
+          const status = card.querySelector("[data-order-status]").value;
+          const paymentStatus = card.querySelector(
+            "[data-payment-status]",
+          ).value;
+          button.disabled = true;
+          try {
+            const { error } = await dashboardClient.rpc("update_order_status", {
+              p_order_id: orderId,
+              p_status: status,
+              p_payment_status: paymentStatus,
+            });
+            if (error) throw error;
+            showStatus(dashboardStatus, "Order updated.", false);
+            await loadDashboard();
+          } catch (error) {
+            showDashboardError(
+              "Could not save order status. A cancelled order cannot be reopened.",
+              error,
+            );
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+      document
+        .getElementById("reviews-list")
+        .addEventListener("click", async (event) => {
+          const button = event.target.closest("[data-save-review]");
+          if (!button) return;
+          const reviewId = button.dataset.saveReview;
+          if (!/^[0-9a-f-]{36}$/i.test(reviewId)) {
+            showDashboardError("Invalid review identifier.");
+            return;
+          }
+          const status = button
+            .closest("article")
+            .querySelector("[data-review-status]").value;
+          button.disabled = true;
+          try {
+            const { error } = await dashboardClient
+              .from("reviews")
+              .update({ status })
+              .eq("id", reviewId);
+            if (error) throw error;
+            showStatus(dashboardStatus, "Review status updated.", false);
+            await loadDashboard();
+          } catch (error) {
+            showDashboardError("Could not save review status.", error);
+          } finally {
+            button.disabled = false;
+          }
+        });
+
+      document
+        .getElementById("inventory-list")
+        .addEventListener("submit", async (event) => {
+          const form = event.target.closest("[data-stock-form]");
+          if (!form) return;
+          event.preventDefault();
+          const productId = form.dataset.stockForm;
+          const quantity = Number(new FormData(form).get("stock"));
+          if (
+            !Number.isSafeInteger(quantity) ||
+            quantity < 0 ||
+            quantity > 2147483647
+          ) {
+            showDashboardError("Enter a valid whole stock quantity.");
+            return;
+          }
+          const button = form.querySelector('button[type="submit"]');
+          button.disabled = true;
+          try {
+            const { error } = await dashboardClient
+              .from("products")
+              .update({ stock: quantity })
+              .eq("id", productId);
+            if (error) throw error;
+            showStatus(dashboardStatus, "Inventory updated.", false);
+            await loadDashboard();
+          } catch (error) {
+            showDashboardError("Could not save inventory quantity.", error);
+          } finally {
+            button.disabled = false;
+          }
+        });
+    </script>
+  </body>
+</html>
